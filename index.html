@@ -1,0 +1,112 @@
+<!-- ==========================================================================
+     To-Do Bar - Paso 1: solo el frontend (barra + resultado de mentira)
+     Todavia no conecta con Claude ni con TickTick. Eso viene en pasos siguientes.
+     ========================================================================== -->
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>To-Do Bar</title>
+
+    <!-- Tipografia (Google Fonts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Estilos -->
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <!-- Boton de diseño (arriba a la derecha) + su mini-menu -->
+    <div class="design" id="design">
+      <button
+        class="design__btn"
+        id="design-btn"
+        aria-label="Personalizar diseño"
+        aria-expanded="false"
+      >
+        <i data-lucide="palette"></i>
+      </button>
+      <div class="design__panel" id="design-panel" hidden>
+        <div class="design__section">
+          <div class="design__title">Color de acento</div>
+          <div class="swatches" id="accent-swatches"></div>
+        </div>
+        <div class="design__section">
+          <div class="design__title">Vidrio</div>
+          <label class="slider">
+            <span class="slider__label">Transparencia</span>
+            <input type="range" id="sl-transp" min="0" max="1" step="0.02" value="0.5" />
+          </label>
+          <label class="slider">
+            <span class="slider__label">Frost</span>
+            <input type="range" id="sl-frost" min="0" max="16" step="0.5" value="9" />
+          </label>
+          <label class="slider">
+            <span class="slider__label">Relleno</span>
+            <input type="range" id="sl-fill" min="0" max="1" step="0.02" value="0" />
+          </label>
+        </div>
+        <div class="design__section">
+          <div class="design__title">Fondo</div>
+          <div class="swatches" id="bg-swatches"></div>
+        </div>
+        <div class="design__section" id="img-controls" hidden>
+          <div class="design__title">Ajustes de imagen</div>
+          <label class="slider">
+            <span class="slider__label">Desenfoque</span>
+            <input type="range" id="sl-blur" min="0" max="30" step="1" value="0" />
+          </label>
+          <label class="slider">
+            <span class="slider__label">Exposición</span>
+            <input type="range" id="sl-exp" min="0.4" max="1.6" step="0.05" value="1" />
+          </label>
+          <label class="slider">
+            <span class="slider__label">Saturación</span>
+            <input type="range" id="sl-sat" min="0" max="2" step="0.05" value="1" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Luz suave en movimiento (para que el vidrio tenga que desenfocar algo) -->
+    <div class="bg" aria-hidden="true">
+      <div class="bg__img" id="bg-img"></div>
+      <span class="blob blob--1"></span>
+      <span class="blob blob--2"></span>
+      <span class="blob blob--3"></span>
+    </div>
+
+    <main class="app">
+      <!-- Barra de busqueda -->
+      <form class="bar" id="task-form" autocomplete="off">
+        <input
+          id="task-input"
+          class="bar__input"
+          type="text"
+          placeholder="ej: comprar regalo mama cumpleaños viernes"
+          aria-label="Escribe tu tarea"
+        />
+        <button class="bar__send" type="submit" aria-label="Enviar tarea (Cmd K)">
+          <span class="bar__send-label">Send</span>
+          <kbd class="bar__cmd">⌘K</kbd>
+        </button>
+      </form>
+
+      <!-- Aqui aparece el resultado -->
+      <section class="result" id="result" hidden>
+        <!-- Lo llena app.js -->
+      </section>
+    </main>
+
+    <!-- Iconos (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Logica -->
+    <script src="app.js"></script>
+  </body>
+</html>

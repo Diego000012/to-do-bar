@@ -1,0 +1,798 @@
+/* ==========================================================================
+   To-Do Bar - Estilos (tema claro)
+   ========================================================================== */
+
+/* --- Variables de color (para cambiar el tema en un solo lugar) --- */
+:root {
+  --bg: #f6f5f4;
+  --bg-base: #f6f5f4; /* color de fondo de la pagina (un preset puede oscurecerlo) */
+  --bar: #ffffff;
+  --card: #ffffff;
+
+  --border: #ece9e6;
+  --border-strong: #dcd8d3;
+
+  --text: #1c1a17;
+  --text-soft: #6f6a63;
+  --text-faint: #a8a29a;
+
+  --accent: #6b5cff;
+  /* El hover y el tono suave se derivan del acento (para que cambien juntos) */
+  --accent-hover: color-mix(in srgb, var(--accent) 85%, black);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+
+  /* Colores de la luz de fondo (los cambia el menu de diseño) */
+  --blob1: #b8b0ff; /* lila */
+  --blob2: #ffc8a8; /* durazno */
+  --blob3: #a8e6d4; /* menta */
+
+  /* Colores de prioridad */
+  --prio-high: #e5484d;
+  --prio-mid: #f2a134;
+  --prio-low: #30a46c;
+
+  --radius: 18px;
+  --radius-sm: 12px;
+
+  /* Sombra suave tipo "flotante" */
+  --shadow-bar: 0 1px 2px rgba(28, 26, 23, 0.04),
+    0 8px 24px rgba(28, 26, 23, 0.06);
+  /* El glow al enfocar toma el color del acento */
+  --shadow-bar-focus: 0 1px 2px rgba(28, 26, 23, 0.04),
+    0 10px 40px color-mix(in srgb, var(--accent) 30%, transparent);
+  --shadow-card: 0 1px 2px rgba(28, 26, 23, 0.04),
+    0 10px 30px rgba(28, 26, 23, 0.07);
+
+  /* Dos ejes independientes del vidrio (los controlan sus sliders):
+     --transp: 0 = solido, 1 = muy transparente (se ve el fondo).
+     --frost:  desenfoque del vidrio (0px = nitido, mucho = lechoso). */
+  --transp: 0.5;
+  --frost: 9px;
+
+  /* Relleno de la barra: cuanto color solido tiene encima del vidrio.
+     0 = solo vidrio, 1 = barra totalmente rellena. El color depende del modo. */
+  --bar-fill: 0;
+  --bar-fill-rgb: 255, 255, 255; /* blanco en modo dia (negro en modo noche) */
+
+  /* Brillo de vidrio: linea especular arriba + rim de luz interior */
+  --glass-edge: inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.3);
+}
+
+/* --- Reset ligero --- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: "Inter", system-ui, sans-serif;
+  background: var(--bg-base);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  align-items: center; /* centra verticalmente: barra sola o barra+tarjeta */
+  justify-content: center;
+  padding: 40px 20px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Capa que oscurece el fondo cuando escribes (sensacion de foco) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: rgba(18, 16, 22, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+body.typing::after {
+  opacity: 1;
+}
+
+/* --- Luz suave en movimiento (detras del vidrio) --- */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.7;
+  will-change: transform;
+  transition: background 0.5s ease;
+}
+
+.blob--1 {
+  width: 420px;
+  height: 420px;
+  top: 8%;
+  left: 20%;
+  background: var(--blob1);
+  animation: drift1 18s ease-in-out infinite;
+}
+
+.blob--2 {
+  width: 380px;
+  height: 380px;
+  top: 25%;
+  right: 15%;
+  background: var(--blob2);
+  animation: drift2 22s ease-in-out infinite;
+}
+
+.blob--3 {
+  width: 340px;
+  height: 340px;
+  bottom: 10%;
+  left: 38%;
+  background: var(--blob3);
+  animation: drift3 26s ease-in-out infinite;
+}
+
+@keyframes drift1 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(60px, 40px) scale(1.12);
+  }
+}
+
+@keyframes drift2 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-50px, 60px) scale(1.08);
+  }
+}
+
+@keyframes drift3 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(40px, -50px) scale(1.15);
+  }
+}
+
+/* Si el usuario prefiere menos movimiento, lo respetamos */
+@media (prefers-reduced-motion: reduce) {
+  .blob {
+    animation: none;
+  }
+}
+
+/* --- Contenedor principal --- */
+.app {
+  width: 100%;
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 1; /* por encima de la capa de oscurecido */
+}
+
+/* --- Barra de busqueda --- */
+.bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Liquid glass: capa de relleno (arriba) + vidrio (transparencia/frost).
+     Rango de transparencia acotado para que nunca quede demasiado tenue. */
+  background: linear-gradient(
+      rgba(var(--bar-fill-rgb), var(--bar-fill)),
+      rgba(var(--bar-fill-rgb), var(--bar-fill))
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, calc(0.65 - var(--transp) * 0.3)),
+      rgba(255, 255, 255, calc(0.47 - var(--transp) * 0.3))
+    );
+  backdrop-filter: blur(var(--frost)) saturate(1.8) brightness(1.06);
+  -webkit-backdrop-filter: blur(var(--frost)) saturate(1.8) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 22px;
+  padding: 15px 15px 15px 20px;
+  /* Brillo especular arriba + rim de luz interior + sombra suave */
+  box-shadow: var(--glass-edge), var(--shadow-bar);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease,
+    transform 0.15s ease, background 0.15s ease;
+}
+
+.bar:focus-within {
+  background: linear-gradient(
+      rgba(var(--bar-fill-rgb), var(--bar-fill)),
+      rgba(var(--bar-fill-rgb), var(--bar-fill))
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, calc(0.73 - var(--transp) * 0.3)),
+      rgba(255, 255, 255, calc(0.55 - var(--transp) * 0.3))
+    );
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: var(--glass-edge), var(--shadow-bar-focus);
+  transform: translateY(-1px);
+}
+
+.bar__input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 16px;
+  font-family: inherit;
+}
+
+.bar__input::placeholder {
+  color: var(--text-faint);
+}
+
+/* Boton "Send" con el atajo Cmd K al lado */
+.bar__send {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px 0 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.2s ease;
+}
+
+.bar__send:hover {
+  background: var(--accent-hover);
+}
+
+.bar__send:active {
+  transform: scale(0.96);
+}
+
+/* El comando, mas opaco, dentro del boton */
+.bar__cmd {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* --- Resultado --- */
+.result {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.result[hidden] {
+  display: none;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(24px) saturate(1.7);
+  -webkit-backdrop-filter: blur(24px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--glass-edge), var(--shadow-card);
+  animation: cardIn 0.22s ease;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card__label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.card__label i {
+  width: 14px;
+  height: 14px;
+}
+
+.card__title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-bottom: 18px;
+}
+
+/* Fila de "chips" (lista, prioridad, columna...) */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-soft);
+}
+
+.chip i {
+  width: 14px;
+  height: 14px;
+}
+
+.chip--prio-high {
+  color: var(--prio-high);
+  border-color: rgba(229, 72, 77, 0.25);
+  background: rgba(229, 72, 77, 0.07);
+}
+
+.chip--prio-mid {
+  color: var(--prio-mid);
+  border-color: rgba(242, 161, 52, 0.25);
+  background: rgba(242, 161, 52, 0.08);
+}
+
+.chip--prio-low {
+  color: var(--prio-low);
+  border-color: rgba(48, 164, 108, 0.25);
+  background: rgba(48, 164, 108, 0.08);
+}
+
+/* Cuerpo de la tarea (formato Source / Contexto / Que hacer) */
+.card__body {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+
+.body-block {
+  margin-bottom: 16px;
+}
+
+.body-block:last-child {
+  margin-bottom: 0;
+}
+
+.body-block__head {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.body-block__text {
+  font-size: 14px;
+  color: var(--text-soft);
+  line-height: 1.55;
+}
+
+/* Botones de accion (por ahora solo decorativos) */
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  transition: transform 0.12s ease, background 0.2s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn--primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--text-soft);
+}
+
+.btn--ghost:hover {
+  background: var(--bg);
+}
+
+.btn i {
+  width: 16px;
+  height: 16px;
+}
+
+/* Nota de "esto es un demo" */
+.demo-note {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+/* --- Boton de diseño (fuera de la barra) + su panel --- */
+.design {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10;
+}
+
+.design__btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  cursor: pointer;
+  color: var(--text-soft);
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(24px) saturate(1.7);
+  -webkit-backdrop-filter: blur(24px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: var(--glass-edge), var(--shadow-bar);
+  transition: transform 0.12s ease, color 0.15s ease;
+}
+
+.design__btn:hover {
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.design__btn:active {
+  transform: scale(0.94);
+}
+
+.design__btn i {
+  width: 20px;
+  height: 20px;
+}
+
+.design__panel {
+  position: absolute;
+  top: 54px;
+  right: 0;
+  width: 244px;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(28px) saturate(1.7);
+  -webkit-backdrop-filter: blur(28px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: var(--glass-edge), var(--shadow-card);
+  animation: cardIn 0.18s ease;
+}
+
+.design__panel[hidden] {
+  display: none;
+}
+
+.design__section + .design__section {
+  margin-top: 16px;
+}
+
+.design__title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin-bottom: 10px;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(28, 26, 23, 0.12);
+  transition: transform 0.12s ease;
+}
+
+.swatch:hover {
+  transform: scale(1.12);
+}
+
+/* Anillo cuando esta seleccionado */
+.swatch[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+}
+
+/* Swatch especial: color picker propio (circulo arcoiris) */
+.swatch--custom {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: conic-gradient(
+    from 0deg,
+    #ff6b6b,
+    #ffb454,
+    #4dd4ac,
+    #3b82f6,
+    #a855f7,
+    #ec4899,
+    #ff6b6b
+  );
+  color: #fff;
+}
+
+.swatch--custom i {
+  width: 14px;
+  height: 14px;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.4));
+}
+
+/* El input de color real, invisible encima del circulo */
+.swatch--custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+}
+
+/* Swatch especial: subir imagen de fondo */
+.swatch--upload {
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--text-soft);
+  box-shadow: inset 0 0 0 1px rgba(28, 26, 23, 0.15);
+}
+
+.swatch--upload i {
+  width: 14px;
+  height: 14px;
+}
+
+.swatch--upload input {
+  display: none;
+}
+
+/* Capa de imagen de fondo (se puede filtrar con los sliders).
+   Se extiende mas alla del borde para que el desenfoque no muestre orillas. */
+.bg__img {
+  position: absolute;
+  inset: -70px;
+  display: none;
+  background-size: cover;
+  background-position: center;
+  filter: blur(var(--bg-blur, 0px)) brightness(var(--bg-exposure, 1))
+    saturate(var(--bg-saturate, 1));
+}
+
+/* Cuando el fondo es una imagen: mostrarla y ocultar las luces */
+.bg.has-image .bg__img {
+  display: block;
+}
+
+.bg.has-image .blob {
+  display: none;
+}
+
+/* Sliders de ajuste de imagen */
+.slider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.slider:last-child {
+  margin-bottom: 0;
+}
+
+.slider__label {
+  font-size: 13px;
+  color: var(--text-soft);
+  flex-shrink: 0;
+}
+
+.slider input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 120px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  cursor: pointer;
+}
+
+.slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(28, 26, 23, 0.25);
+}
+
+.slider input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(28, 26, 23, 0.25);
+}
+
+/* --- Cuando el fondo es una imagen ---
+   El menu y las tarjetas se vuelven mas solidos (tienen mucho texto).
+   La BARRA no: obedece siempre a tu slider de transparencia. Solo le
+   damos una sombra mas marcada para que no se pierda sobre la foto. */
+body.has-bg-image .card,
+body.has-bg-image .design__btn,
+body.has-bg-image .design__panel {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 1px 2px rgba(28, 26, 23, 0.08),
+    0 12px 40px rgba(28, 26, 23, 0.22);
+}
+
+body.has-bg-image .bar {
+  box-shadow: var(--glass-edge), 0 1px 2px rgba(28, 26, 23, 0.12),
+    0 14px 44px rgba(28, 26, 23, 0.3);
+}
+
+/* ==========================================================================
+   MODO OSCURO (cuando el fondo es oscuro, ej. preset "Medianoche")
+   Redefine los colores y pone los vidrios en su version oscura.
+   No afecta al modo claro.
+   ========================================================================== */
+body.on-dark {
+  --text: #f2f0f7;
+  --text-soft: #b6b1c2;
+  --text-faint: #837d94;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --bg: #211f2b; /* relleno de chips y hovers */
+  --bar-fill-rgb: 0, 0, 0; /* el relleno de la barra es negro en modo noche */
+  /* Brillo de vidrio mas suave para no quemar sobre oscuro */
+  --glass-edge: inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Barra: vidrio oscuro (con capa de relleno negro encima) */
+body.on-dark .bar {
+  background: linear-gradient(
+      rgba(var(--bar-fill-rgb), var(--bar-fill)),
+      rgba(var(--bar-fill-rgb), var(--bar-fill))
+    ),
+    linear-gradient(
+      180deg,
+      rgba(44, 41, 58, calc(0.72 - var(--transp) * 0.32)),
+      rgba(44, 41, 58, calc(0.54 - var(--transp) * 0.32))
+    );
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+body.on-dark .bar:focus-within {
+  background: linear-gradient(
+      rgba(var(--bar-fill-rgb), var(--bar-fill)),
+      rgba(var(--bar-fill-rgb), var(--bar-fill))
+    ),
+    linear-gradient(
+      180deg,
+      rgba(52, 48, 68, calc(0.8 - var(--transp) * 0.32)),
+      rgba(52, 48, 68, calc(0.62 - var(--transp) * 0.32))
+    );
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Tarjeta y menu: vidrio oscuro */
+body.on-dark .card,
+body.on-dark .design__btn,
+body.on-dark .design__panel {
+  background: rgba(40, 37, 52, 0.62);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* --- Estado de carga (spinner) --- */
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 30px;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
